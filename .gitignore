@@ -35,7 +35,6 @@ build/
 ### Data/Environment ###
 *.env
 application.properties
-application-prod.properties
 application-dev.properties
 *.log
 logs/
