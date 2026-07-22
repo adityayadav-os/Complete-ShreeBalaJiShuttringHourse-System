@@ -1,58 +1,59 @@
-# Shree Balaji Shuttering House App — Complete Project
+# Shree BalaJi Shuttering House - ERP & Rental Management System
 
-Aapne jo zip diya tha usme sirf **naye/modified files** thi (ye ek existing project ka "patch"
-tha — poora project nahi). Maine us zip ke andar ki har file check karke dekha ki wo kin
-classes ko use/import kar rahi hain, aur jo bhi cheez missing thi (base project files jo
-zip me nahi thi) wo maine khud bana di hai taaki poora project compile/run ho sake.
+![Project Banner](https://img.shields.io/badge/Status-Completed-success) ![Java](https://img.shields.io/badge/Java-Spring_Boot-blue) ![MySQL](https://img.shields.io/badge/Database-MySQL-orange) ![Frontend](https://img.shields.io/badge/Frontend-HTML%2FCSS%2FJS-yellow)
 
-## Maine ye NAYI files add ki (pehle missing thi)
+## 📖 About The Project
+This is a full-stack **Enterprise Resource Planning (ERP) & Rental Management System** developed specifically for **Shree BalaJi Shuttering House**. 
 
-| File | Kyun chahiye thi |
-|---|---|
-| `pom.xml` | Maven dependencies (Spring Web, JPA, Security, Validation, Mail, JWT, MySQL driver) |
-| `src/main/resources/application.properties` | DB connection, JWT secret, mail settings, shop defaults |
-| `ShreeBalaJiSettringHouseAppApplication.java` | Spring Boot ka main entry point (bina iske app start hi nahi hoga) |
-| `entity/UserEntity.java` | Admin/Staff login record — `AuthService`, `UserDetailsServiceImpl` isko use karte the |
-| `entity/ProductEntity.java` | Stock item (patree/bally/chahali/phrma + rate) — Invoice/Request/Public sab isko use karte the |
-| `repository/UserRepo.java`, `repository/ProductRepo.java`, `repository/InvoiceRepo.java` | Zip ki files inhe import kar rahi thi, defined kahin nahi thi |
-| `service/ProductService.java`, `service/CustomerService.java` | `PublicController` aur `CustomerController` ke liye |
-| `controller/ProductController.java`, `controller/CustomerController.java` | Product/Customer ka CRUD API |
-| `security/JwtUtil.java`, `security/JwtAuthFilter.java` | JWT bina koi login/security kaam nahi karta |
-| `dto/AuthResponse.java`, `dto/LoginRequest.java`, `dto/RegisterRequest.java` | `AuthController`/`AuthService` inhe use kar rahe the |
-| `exception/ResourceNotFoundException.java`, `DuplicateResourceException.java`, `InvalidRoleException.java`, `ErrorResponse.java` | `GlobalExceptionHandler` inhe use kar raha tha |
+The system digitizes the entire business workflow of a shuttering and construction equipment rental business. It eliminates manual ledger books, automates bill calculations, and provides a seamless experience for both the business owner (Admin) and the customers.
 
-Aapke original zip ki saari 25 files (controllers, services, entities, security, repos)
-bilkul waisi hi hain — unme maine kuch change nahi kiya.
+## 🚀 Key Features
+- **👥 Dual Dashboard System:** Separate, secure login portals for the Admin and Customers.
+- **📦 Inventory Management:** Track real-time stock of construction materials (Patree, Bally, Chahali, Phrma).
+- **📝 Online Rental Requests:** Customers can raise requests for materials directly from their phones.
+- **🧾 Automated Billing & Invoices:** Dynamically calculates total days and rental prices based on the return date.
+- **💳 Payment Tracking:** Track partial payments, pending balances, and completely paid bills.
+- **📊 Customer Ledger (Khata):** A dedicated ledger page for every customer showing their rental history, current holdings, and return bills.
+- **📱 Fully Responsive UI:** The frontend is optimized for mobile phones (Card-based tables for easy viewing) and desktop screens.
 
-## ⚠️ Important — test karne se pehle ye 3 cheeze zaroor karo
+## 🛠️ Technology Stack
+- **Backend:** Java 17, Spring Boot 3.x, Spring Data JPA, Spring Security (JWT Authentication)
+- **Database:** MySQL
+- **Frontend:** Vanilla JavaScript (ES6), HTML5, Custom CSS3 (CSS Grid & Flexbox)
+- **Build Tool:** Maven
 
-Maine is sandbox me **Maven/internet na hone ki wajah se actual `mvn` build nahi chala
-paaya** — maine sirf har file ka code manually line-by-line verify kiya hai (imports,
-method signatures, cross-references sab match ho rahe hain). Isliye pehli baar build karte
-waqt agar koi chhoti typo error aaye to mujhe error message bhej dena, turant fix kar dunga.
+## 💻 How to Run Locally
 
-1. **MySQL database bana lo**:
-   ```sql
-   CREATE DATABASE shreebalaji_db;
-   ```
-   (Ya `application.properties` me `spring.datasource.url` change karke apna DB use karo.)
-
-2. **`application.properties` me ye values apni daalo** (abhi placeholder hain):
-   - `spring.datasource.password` — apna MySQL password
-   - `spring.mail.username` / `spring.mail.password` — Gmail id + 16-char App Password
-   - `admin.notification.email`, `admin.name`, `admin.phone` — pehli baar seed hone wale defaults
-   - `jwt.secret` — chaho to apna random string daal do (already ek default daala hai, chalega bhi)
-
-3. **Run karo**:
+1. **Clone the repository:**
    ```bash
-   mvn spring-boot:run
+   git clone <YOUR_GITHUB_REPO_URL>
+   cd ShreeBalaJi_Complete_Project
    ```
-   ya IntelliJ/Eclipse me `ShreeBalaJiSettringHouseAppApplication.java` run karo.
 
-App `http://localhost:8080` par start hoga. Pehla ADMIN account banane ke liye:
-```
-POST /api/auth/register
-{ "name": "Aditya", "email": "you@gmail.com", "password": "yourpass", "role": "ADMIN" }
-```
+2. **Database Setup:**
+   Create a MySQL database named `shreebalaji_db` or update the credentials in `src/main/resources/application-dev.properties` to match your local MySQL server.
 
-Baaki sab endpoints ke liye `SETUP_INSTRUCTIONS.md` dekho (usi zip ke saath tha).
+3. **Run the Application:**
+   ```bash
+   mvn clean spring-boot:run
+   ```
+
+4. **Access the App:**
+   Open your browser and navigate to: `http://localhost:8080/`
+
+## ☁️ Deployment (Render / Cloud)
+The application is structured to be deployed as a **Single Web Service**. The frontend is bundled within the Spring Boot static resources.
+
+To deploy on Render:
+1. Create a new Web Service.
+2. Set Build Command: `mvn clean package -DskipTests`
+3. Set Start Command: `java -jar target/ShreeBalaJiSettringHouseApp-0.0.1-SNAPSHOT.jar`
+4. Set Environment Variables:
+   - `SPRING_PROFILES_ACTIVE=prod`
+   - `DB_URL=jdbc:mysql://<your-cloud-db-url>`
+   - `DB_USERNAME=<your-db-username>`
+   - `DB_PASSWORD=<your-db-password>`
+   - `JWT_SECRET=<your-secure-random-string>`
+
+## 🔒 Security
+All sensitive information (like local database passwords and JWT secrets) has been excluded from this repository using `.gitignore` to maintain strict security standards.
