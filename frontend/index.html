@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shree BalaJi Settring House</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css?v=3.0">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-building-user"></i>
+            <span>Shree BalaJi</span>
+        </div>
+        <ul class="nav-links" id="nav-links">
+            <!-- Dynamically populated based on auth state -->
+            <li><a href="#" onclick="app.showSection('public-section')">Home</a></li>
+            <li class="auth-only hidden" id="nav-dashboard-link"><a href="#" onclick="app.goToDashboard()">Dashboard</a></li>
+            <li class="admin-only hidden" id="nav-ledger-link"><a href="#" onclick="app.showSection('admin-ledger-section')">Rented Records</a></li>
+            <li class="admin-only hidden" id="nav-invoice-link"><a href="#" onclick="app.showSection('admin-manual-invoice-section')">Create Invoice</a></li>
+            <li><a href="#" onclick="app.showSection('login-section')" id="nav-login">Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container">
+        
+        <!-- Toast Notification Container -->
+        <div id="toast-container"></div>
+
+        <!-- 1. PUBLIC SECTION -->
+        <section id="public-section" class="view-section active">
+            <div class="hero">
+                <h1>Welcome to Shree BalaJi Settring House</h1>
+                <p>Check our available stock in real-time. Login to rent materials instantly.</p>
+                
+                <div class="search-bar">
+                    <input type="text" id="shop-name-input" placeholder="Enter Shop Name" value="Shree BalaJi Shuttering House">
+                    <button class="btn btn-primary" onclick="app.loadPublicStock()">Check Stock</button>
+                </div>
+            </div>
+
+            <div class="stock-cards" id="public-stock-container">
+                <!-- Stock cards will be injected here -->
+            </div>
+        </section>
+
+        <!-- 2. LOGIN / REGISTER SECTION -->
+        <section id="login-section" class="view-section">
+            <div class="auth-container">
+                <div class="auth-box">
+                    <h2 id="auth-title">Welcome Back</h2>
+                    <p class="subtitle" id="auth-subtitle">Log in to manage your rentals.</p>
+
+                    <form id="auth-form" onsubmit="app.handleAuth(event)">
+                        <!-- Register fields (hidden by default) -->
+                        <div id="register-fields" class="hidden">
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-user"></i> Full Name</label>
+                                <input type="text" id="auth-name" placeholder="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-shield-halved"></i> Role</label>
+                                <select id="auth-role">
+                                    <option value="CUSTOMER">Customer</option>
+                                    <option value="ADMIN">Admin</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Login fields -->
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+                            <input type="email" id="auth-email" required placeholder="name@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-lock"></i> Password</label>
+                            <input type="password" id="auth-password" required placeholder="••••••••">
+                        </div>
+                        
+                        <!-- Register confirm password -->
+                        <div id="register-confirm-field" class="hidden form-group">
+                            <label><i class="fa-solid fa-lock"></i> Confirm Password</label>
+                            <input type="password" id="auth-confirm-password" placeholder="••••••••">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100" id="auth-submit-btn">Login</button>
+                    </form>
+
+                    <p class="auth-switch">
+                        <span id="auth-switch-text">Don't have an account?</span>
+                        <a href="#" onclick="app.toggleAuthMode()">Sign up here</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CUSTOMER DASHBOARD -->
+        <section id="customer-dashboard" class="view-section">
+            <div class="dashboard-header">
+                <h2>Customer Dashboard</h2>
+                <button class="btn btn-secondary" onclick="app.logout()">Logout <i class="fa-solid fa-right-from-bracket"></i></button>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Notifications -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-bell"></i> Notifications</h3>
+                    <ul class="notification-list" id="customer-notifications"></ul>
+                </div>
+
+                <!-- Create Rental Request -->
+                <div class="card span-2">
+                    <h3><i class="fa-solid fa-cart-plus"></i> New Rental Request</h3>
+                    <form id="rental-request-form" onsubmit="app.submitRentalRequest(event)">
+                        <div class="grid-form">
+                            <div class="form-group"><label>Name</label><input type="text" id="req-name" required></div>
+                            <div class="form-group"><label>Father's Name</label><input type="text" id="req-father" required></div>
+                            <div class="form-group"><label>Phone (10 digits)</label><input type="text" id="req-phone" pattern="^[0-9]{10}$" required></div>
+                            <div class="form-group"><label>Needed Date</label><input type="date" id="req-date" required></div>
+                        </div>
+                        <div class="form-group mt-1"><label>Address</label><textarea id="req-address" required rows="2"></textarea></div>
+                        
+                        <h4>Materials Required (Qty)</h4>
+                        <div class="grid-form materials">
+                            <div class="form-group"><label>Patree</label><input type="number" id="req-patree" value="0" min="0" step="1"></div>
+                            <div class="form-group"><label>Bally</label><input type="number" id="req-bally" value="0" min="0" step="1"></div>
+                            <div class="form-group"><label>Chahali</label><input type="number" id="req-chahali" value="0" min="0" step="1"></div>
+                            <div class="form-group"><label>Phrma</label><input type="number" id="req-phrma" value="0" min="0" step="1"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-1 w-100">Submit Request</button>
+                    </form>
+                </div>
+
+                <!-- My Requests -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-list-ul"></i> My Requests</h3>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date Needed</th>
+                                    <th>Status</th>
+                                    <th>Items (P/B/C/Ph)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customer-requests-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- My Bills / Invoices -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-file-invoice-dollar"></i> My Bills & Invoices</h3>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Start Date</th>
+                                    <th>Return Date</th>
+                                    <th>Total Days</th>
+                                    <th>Total Price</th>
+                                    <th>Amount Paid</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customer-invoices-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ADMIN DASHBOARD -->
+        <section id="admin-dashboard" class="view-section">
+            <div class="dashboard-header">
+                <h2>Admin Dashboard</h2>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="app.showSection('admin-product-page')"><i class="fa-solid fa-boxes-packing"></i> Product Page</button>
+                    <button class="btn btn-primary" onclick="app.refreshAdminData()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+                    <button class="btn btn-secondary" onclick="app.logout()">Logout <i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Shop & Admin Details -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-store"></i> Shop & Admin Details</h3>
+                    <form id="shop-settings-form" onsubmit="app.submitShopSettings(event)">
+                        <div class="grid-form">
+                            <div class="form-group">
+                                <label>Shop Name</label>
+                                <input type="text" id="set-shop-name" placeholder="e.g. Shree BalaJi" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Owner / Admin Name</label>
+                                <input type="text" id="set-admin-name" placeholder="e.g. Abhay" required>
+                            </div>
+                        </div>
+                        <div class="grid-form mt-1">
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="text" id="set-admin-phone" placeholder="e.g. 9876543210" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Notification Email</label>
+                                <input type="email" id="set-admin-email" placeholder="e.g. admin@shop.com" required>
+                            </div>
+                        </div>
+                        <div class="form-group mt-1">
+                            <label>Address</label>
+                            <input type="text" id="set-admin-address" placeholder="Full address of the shop..." required>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-1"><i class="fa-solid fa-save"></i> Save Details</button>
+                    </form>
+                </div>
+
+                <!-- Add New Product / Stock -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-boxes-stacked"></i> Add Product / Stock</h3>
+                    <form id="add-product-form" onsubmit="app.submitAddProduct(event)">
+                        <div class="grid-form">
+                            <div class="form-group">
+                                <label>Shop / Product Name</label>
+                                <input type="text" id="prod-name" placeholder="e.g. Shree BalaJi Shuttering" required>
+                            </div>
+                        </div>
+                        <div class="grid-form materials mt-1">
+                            <div class="form-group"><label>Patree</label><input type="number" id="prod-patree" value="0" min="0" step="1"></div>
+                            <div class="form-group"><label>Bally</label><input type="number" id="prod-bally" value="0" min="0" step="1"></div>
+                            <div class="form-group"><label>Chahali</label><input type="number" id="prod-chahali" value="0" min="0" step="1"></div>
+                            <div class="form-group"><label>Phrma</label><input type="number" id="prod-phrma" value="0" min="0" step="1"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-1"><i class="fa-solid fa-plus"></i> Add to Stock</button>
+                    </form>
+                </div>
+
+                <!-- Admin Notifications -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-bell"></i> Alerts & Notifications</h3>
+                    <ul class="notification-list horizontal-list" id="admin-notifications"></ul>
+                </div>
+
+                <!-- Customer Products Data (Pending Requests) -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-boxes-packing"></i> Customer Products Data (Incoming)</h3>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Needed Date</th>
+                                    <th>Items (P/B/C/Ph)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-pending-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4.1 ADMIN PRODUCT PAGE -->
+        <section id="admin-product-page" class="view-section">
+            <div class="dashboard-header">
+                <h2>Product Page (Customer Saved Data)</h2>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="app.showSection('admin-dashboard')"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</button>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- All Customer Data -->
+                <div class="card span-full">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <h3 style="margin: 0;"><i class="fa-solid fa-database"></i> All Customer Entries (Permanent Record)</h3>
+                        <div style="flex: 1; min-width: 250px; max-width: 400px;">
+                            <input type="text" id="product-search-input" placeholder="Search by name or phone..." onkeyup="app.filterProductData()" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px;">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Req ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Needed Date</th>
+                                    <th>Items Requested</th>
+                                    <th>Status</th>
+                                    <th>Return Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-product-data-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4A. CUSTOMER PROFILE (DEDICATED LEDGER) -->
+        <section id="customer-profile-section" class="view-section">
+            <div class="dashboard-header">
+                <h2>Customer Profile & Ledger</h2>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="app.showSection('admin-ledger-section')"><i class="fa-solid fa-arrow-left"></i> Back to All</button>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Profile Header -->
+                <div class="card span-full" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; background: linear-gradient(135deg, #1e293b, #0f172a); color: white;">
+                    <div>
+                        <h3 style="color: white; margin-bottom: 5px;" id="profile-name">Customer Name</h3>
+                        <p style="color: #cbd5e1; font-size: 14px;" id="profile-phone"><i class="fa-solid fa-phone"></i> Phone: N/A</p>
+                        <p style="color: #cbd5e1; font-size: 14px;" id="profile-address"><i class="fa-solid fa-location-dot"></i> Address: N/A</p>
+                    </div>
+                    <div style="text-align: left;">
+                        <span class="badge" style="font-size: 14px; background: #3b82f6; color: white;">Rental Start: <span id="profile-start">N/A</span></span>
+                    </div>
+                </div>
+
+                <!-- Current Holdings -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-boxes-stacked"></i> Saved Data (Currently Rented)</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                            <h4 style="color: #475569; margin-bottom: 5px;">Patree</h4>
+                            <strong style="font-size: 24px; color: #0f172a;" id="profile-patree">0</strong>
+                        </div>
+                        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                            <h4 style="color: #475569; margin-bottom: 5px;">Bally</h4>
+                            <strong style="font-size: 24px; color: #0f172a;" id="profile-bally">0</strong>
+                        </div>
+                        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                            <h4 style="color: #475569; margin-bottom: 5px;">Chahali</h4>
+                            <strong style="font-size: 24px; color: #0f172a;" id="profile-chahali">0</strong>
+                        </div>
+                        <div style="background: #f8fafc; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                            <h4 style="color: #475569; margin-bottom: 5px;">Phrma</h4>
+                            <strong style="font-size: 24px; color: #0f172a;" id="profile-phrma">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Actions (Return & Bills) -->
+                <div class="card span-full" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <button class="btn btn-primary" id="profile-return-btn" onclick=""><i class="fa-solid fa-box-open"></i> Process Return</button>
+                    <button class="btn btn-secondary" id="profile-bills-btn" onclick=""><i class="fa-solid fa-receipt"></i> View Return Bills</button>
+                    <button class="btn btn-secondary" id="profile-pay-btn" onclick=""><i class="fa-solid fa-indian-rupee-sign"></i> Update Payment</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ADMIN LEDGER (RENTED RECORDS) -->
+        <section id="admin-ledger-section" class="view-section">
+            <div class="dashboard-header">
+                <h2>Customer Rented Records</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="app.refreshAdminData()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+                    <button class="btn btn-secondary" onclick="app.logout()">Logout <i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+            <div class="dashboard-grid">
+                <!-- Invoices & Payments -->
+                <div class="card span-full">
+                    <h3><i class="fa-solid fa-file-invoice-dollar"></i> All Rented Items & Invoices</h3>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Items Rented</th>
+                                    <th>Start Date</th>
+                                    <th>Return Date</th>
+                                    <th>Total Days/Price</th>
+                                    <th>Status / Bal</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-invoices-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ADMIN MANUAL INVOICE SECTION -->
+        <section id="admin-manual-invoice-section" class="view-section">
+            <div class="dashboard-header">
+                <h2>Save Invoice & Generate Bill</h2>
+            </div>
+            
+            <div class="card span-full" style="padding: 0;">
+                <div style="display: flex; flex-wrap: wrap;">
+                    
+                    <!-- LEFT PANEL: Context -->
+                    <div style="flex: 1 1 300px; background: #f8fafc; padding: 20px; border-right: 1px solid #e2e8f0; border-radius: 8px 0 0 8px; color: #1e293b;">
+                        <h3 style="color: #0f172a;"><i class="fa-solid fa-user-clock"></i> Active Rental Details</h3>
+                        <div class="form-group mt-1">
+                            <label style="color: #475569;">Select Customer / Rental</label>
+                            <select id="man-invoice-select" required onchange="app.autoFillInvoiceDetails()" style="width: 100%; border: 1px solid #cbd5e1; padding: 10px; border-radius: 5px; color: #1e293b; background: white;">
+                                <option value="">-- Select an active rental --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mt-1" id="man-customer-details" style="display: none;">
+                            <p style="margin: 5px 0;"><strong>Phone:</strong> <span id="man-cust-phone"></span></p>
+                            <p style="margin: 5px 0;"><strong>Address:</strong> <span id="man-cust-address"></span></p>
+                            <p style="margin: 5px 0;"><strong>Start Date:</strong> <span id="man-start-date"></span></p>
+                            
+                            <h4 class="mt-1" style="color: var(--primary-color);">Currently Rented Items</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                                <div class="stat-card" style="padding: 10px; margin: 0; box-shadow: none; border: 1px solid #cbd5e1; background: white; color: #1e293b;">
+                                    <h5 style="color: #64748b; margin-bottom: 5px;">Patree</h5><strong id="curr-patree" style="color: #0f172a; font-size: 1.2rem;">0</strong>
+                                </div>
+                                <div class="stat-card" style="padding: 10px; margin: 0; box-shadow: none; border: 1px solid #cbd5e1; background: white; color: #1e293b;">
+                                    <h5 style="color: #64748b; margin-bottom: 5px;">Bally</h5><strong id="curr-bally" style="color: #0f172a; font-size: 1.2rem;">0</strong>
+                                </div>
+                                <div class="stat-card" style="padding: 10px; margin: 0; box-shadow: none; border: 1px solid #cbd5e1; background: white; color: #1e293b;">
+                                    <h5 style="color: #64748b; margin-bottom: 5px;">Chahali</h5><strong id="curr-chahali" style="color: #0f172a; font-size: 1.2rem;">0</strong>
+                                </div>
+                                <div class="stat-card" style="padding: 10px; margin: 0; box-shadow: none; border: 1px solid #cbd5e1; background: white; color: #1e293b;">
+                                    <h5 style="color: #64748b; margin-bottom: 5px;">Phrma</h5><strong id="curr-phrma" style="color: #0f172a; font-size: 1.2rem;">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT PANEL: Action -->
+                    <div style="flex: 2 1 400px; padding: 20px;">
+                        <h3><i class="fa-solid fa-boxes-packing"></i> Returning Today</h3>
+                        <form id="manual-invoice-form" onsubmit="app.submitManualInvoice(event)">
+                            <div class="form-group mt-1">
+                                <label>Date Returned</label>
+                                <input type="date" id="man-return-date" required onchange="app.calculateManualPrice()" style="width: 100%; max-width: 200px;">
+                            </div>
+
+                            <h4 class="mt-1">Items being returned right now:</h4>
+                            <div class="grid-form materials">
+                                <div class="form-group">
+                                    <label>Patree (max <span id="max-patree">0</span>)</label>
+                                    <input type="number" id="man-patree" value="0" min="0" step="1" oninput="app.calculateManualPrice()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Bally (max <span id="max-bally">0</span>)</label>
+                                    <input type="number" id="man-bally" value="0" min="0" step="1" oninput="app.calculateManualPrice()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Chahali (max <span id="max-chahali">0</span>)</label>
+                                    <input type="number" id="man-chahali" value="0" min="0" step="1" oninput="app.calculateManualPrice()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phrma (max <span id="max-phrma">0</span>)</label>
+                                    <input type="number" id="man-phrma" value="0" min="0" step="1" oninput="app.calculateManualPrice()">
+                                </div>
+                            </div>
+
+                            <div class="live-calculation-box mt-1" style="background: var(--light-bg); padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent-color);">
+                                <h4><i class="fa-solid fa-calculator"></i> Live Calculation</h4>
+                                <p style="margin: 5px 0;">Billing Days: <strong id="man-calc-days">0</strong></p>
+                                <p style="margin: 5px 0; font-size: 1.2rem;">Bill for returned items: <strong id="man-calc-price" style="color: var(--accent-color);">₹0</strong></p>
+                                <small style="color: #64748b;">* This amount will be added to the customer's total balance.</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary mt-1 w-100" id="btn-process-return" disabled><i class="fa-solid fa-save"></i> Save Invoice</button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Payments -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="app.closeModal('payment-modal')">&times;</span>
+            <h2>Update Payment</h2>
+            <form id="payment-form" onsubmit="app.submitPayment(event)">
+                <input type="hidden" id="pay-invoice-id">
+                <div class="form-group">
+                    <label>Amount Received</label>
+                    <input type="number" id="pay-amount" required min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select id="pay-mode" required>
+                        <option value="CASH">Cash</option>
+                        <option value="ONLINE">Online</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="pay-status" required>
+                        <option value="PARTIAL">Partial</option>
+                        <option value="PAID">Paid in Full</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Update Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Setting Return Date -->
+    <div id="return-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="app.closeModal('return-modal')">&times;</span>
+            <h2>Set Return Date</h2>
+            <form id="return-form" onsubmit="app.submitReturnDate(event)">
+                <input type="hidden" id="return-invoice-id">
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="return-start-date" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Return Date</label>
+                    <input type="date" id="return-end-date" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Calculate Invoice</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Delivery (Choosing Product ID) -->
+    <div id="deliver-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="app.closeModal('deliver-modal')">&times;</span>
+            <h2>Deliver Items</h2>
+            <form id="deliver-form" onsubmit="app.submitDelivery(event)">
+                <input type="hidden" id="deliver-request-id">
+                <div class="form-group">
+                    <label>Select Product Category to Deduct From</label>
+                    <select id="deliver-product-id" required>
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Confirm Delivery</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Viewing Return Bills -->
+    <div id="bills-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <span class="close" onclick="app.closeModal('bills-modal')">&times;</span>
+            <h2 id="bills-modal-title"><i class="fa-solid fa-file-invoice"></i> Generated Return Bills</h2>
+            <div class="table-responsive mt-1">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Bill ID</th>
+                            <th>Return Date</th>
+                            <th>Returned Items</th>
+                            <th>Billing Days</th>
+                            <th>Bill Amount</th>
+                            <th>Date Generated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bills-table-body">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 15px; text-align: right;">
+                <button class="btn btn-secondary" onclick="app.closeModal('bills-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
