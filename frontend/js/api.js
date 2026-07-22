@@ -1,8 +1,16 @@
-let BASE_URL = 'http://localhost:8080/api';
+// Automatically detect if we are in production or local development
+let BASE_URL = '/api'; // Use relative path if frontend is served by Spring Boot (Recommended)
 
-if (window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    // Agar kisi real IP ya domain se khula hai (jaise phone me), toh wahi IP use karein
-    BASE_URL = `${window.location.protocol}//${window.location.hostname}:8080/api`;
+// Fallback for when frontend is opened directly via file:// or different port in dev
+if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    BASE_URL = 'http://localhost:8080/api';
+} else if (window.location.protocol === 'file:') {
+    // If opened directly from desktop file, you must hardcode your Render URL here later
+    BASE_URL = 'http://localhost:8080/api'; 
+} else if (window.location.hostname) {
+    // Production (Render, etc.) - Assume backend is on the same domain but standard HTTPS port
+    // If you host frontend and backend separately, hardcode your Render Backend URL here!
+    BASE_URL = `${window.location.protocol}//${window.location.hostname}/api`;
 }
 
 const api = {
