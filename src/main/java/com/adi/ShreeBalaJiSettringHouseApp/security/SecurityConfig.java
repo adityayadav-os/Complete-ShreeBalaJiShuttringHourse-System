@@ -71,9 +71,25 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(customAuthenticationEntryPoint)
-                        .accessDeniedHandler(customAccessDeniedHandler)
-                )
+                        .accessDeniedHandler(customAccessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
+                        // Static frontend files - must be public
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/static/**",
+                                "/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/favicon.ico",
+                                "/*.js",
+                                "/*.css",
+                                "/*.json",
+                                "/*.ico",
+                                "/*.png",
+                                "/assets/**")
+                        .permitAll()
+
                         // Public endpoints
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
@@ -84,19 +100,20 @@ public class SecurityConfig {
 
                         // reads: both ADMIN and STAFF can view internal data
                         .requestMatchers(HttpMethod.GET, "/api/customers/**", "/api/products/**", "/api/invoices/**")
-                            .hasAnyRole("ADMIN", "STAFF")
+                        .hasAnyRole("ADMIN", "STAFF")
 
                         // creates/updates: both ADMIN and STAFF can manage day-to-day records
                         .requestMatchers(HttpMethod.POST, "/api/customers/**", "/api/products/**", "/api/invoices/**")
-                            .hasAnyRole("ADMIN", "STAFF")
+                        .hasAnyRole("ADMIN", "STAFF")
                         .requestMatchers(HttpMethod.PUT, "/api/customers/**", "/api/products/**", "/api/invoices/**")
-                            .hasAnyRole("ADMIN", "STAFF")
+                        .hasAnyRole("ADMIN", "STAFF")
 
                         // deletes: ADMIN only
                         .requestMatchers(HttpMethod.DELETE, "/api/customers/**", "/api/products/**", "/api/invoices/**")
-                            .hasRole("ADMIN")
+                        .hasRole("ADMIN")
 
-                        // customer's own material requests (specific rules first, before the general ADMIN/STAFF ones)
+                        // customer's own material requests (specific rules first, before the general
+                        // ADMIN/STAFF ones)
                         .requestMatchers(HttpMethod.POST, "/api/requests").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/api/requests/my").hasRole("CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/api/requests/**").hasAnyRole("ADMIN", "STAFF")
@@ -109,10 +126,10 @@ public class SecurityConfig {
                         // notifications: admin dashboard vs customer dashboard
                         .requestMatchers("/api/notifications/admin/**").hasAnyRole("ADMIN", "STAFF")
                         .requestMatchers("/api/notifications/me/**").hasRole("CUSTOMER")
-                        .requestMatchers(HttpMethod.PUT, "/api/notifications/**").hasAnyRole("ADMIN", "STAFF", "CUSTOMER")
+                        .requestMatchers(HttpMethod.PUT, "/api/notifications/**")
+                        .hasAnyRole("ADMIN", "STAFF", "CUSTOMER")
 
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
